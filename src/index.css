@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Manrope", "Inter", sans-serif;
+
+  --color-paper: #F7F7F5;
+  --color-surface: #FFFFFF;
+  --color-ink: #111315;
+  --color-muted: #5B6168;
+  --color-line: #E4E4E0;
+  --color-accent: #0F766E;
+  --color-accent-dark: #115E59;
+}
+
+/* Dark mode: the same colour names, different values */
+.dark {
+  --color-paper: #111315;
+  --color-surface: #1A1D21;
+  --color-ink: #ECEDEE;
+  --color-muted: #9BA1A6;
+  --color-line: #2A2E33;
+  --color-accent: #0D9488;
+  --color-accent-dark: #0F766E;
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+}
+
+
+/* Phone input: match the rest of the form */
+.PhoneInput {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.PhoneInputInput {
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 1rem;
+  width: 100%;
+}
+.PhoneInputCountrySelectArrow {
+  opacity: 0.6;
+}

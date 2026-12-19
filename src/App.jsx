@@ -1,0 +1,40 @@
+import { Routes, Route } from 'react-router-dom';
+import { FavoritesProvider } from './context/FavoritesContext';
+import ScrollToTop from './components/ScrollToTop';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import Home from './pages/Home';
+import Cars from './pages/Cars';
+import CarDetails from './pages/CarDetails';
+import Booking from './pages/Booking';
+import Favorites from './pages/Favorites';
+import NotFound from './pages/NotFound';
+import { ThemeProvider } from './context/ThemeContext';
+
+function App() {
+  return (
+    <FavoritesProvider>
+      <ThemeProvider>
+      <div className="flex min-h-screen flex-col">
+        <ScrollToTop />
+        <Navbar />
+        
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/cars" element={<Cars />} />
+            <Route path="/cars/:id" element={<CarDetails />} />
+            <Route path="/booking/:id" element={<Booking />} />
+            <Route path="/favorites" element={<Favorites />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+
+        <Footer />
+      </div>
+      </ThemeProvider>
+    </FavoritesProvider>
+  );
+}
+
+export default App;
