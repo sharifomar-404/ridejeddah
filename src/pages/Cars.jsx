@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal } from 'lucide-react';
 import cars from '../data/cars';
 import CarCard from '../components/CarCard';
 import CarFilters from '../components/CarFilters';
+import { useLanguage } from '../context/LanguageContext';
 
 const defaultFilters = {
   search: '',
@@ -17,7 +19,14 @@ const defaultFilters = {
 const categoryOrder = ['Economy', 'Sedan', 'SUV', 'Luxury'];
 
 function Cars() {
-  const [filters, setFilters] = useState(defaultFilters);
+  const { t } = useLanguage();
+  const [searchParams] = useSearchParams();
+  const typeFromUrl = searchParams.get('type');
+
+  const [filters, setFilters] = useState(() => ({
+    ...defaultFilters,
+    type: categoryOrder.includes(typeFromUrl) ? typeFromUrl : 'All',
+  }));
   const [showFilters, setShowFilters] = useState(false);
 
   // One function updates any filter by its name
@@ -52,35 +61,35 @@ function Cars() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-10">
-      <title>All cars – RideJeddah</title>
+      <title>{t('carsPage.pageTitle')}</title>
       {/* Header row */}
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold md:text-4xl">All cars</h1>
+          <h1 className="font-display text-3xl font-bold md:text-4xl">{t('carsPage.title')}</h1>
           <p className="mt-2 text-muted">
-            Showing {results.length} of {cars.length} cars
+            {t('carsPage.showing', { shown: results.length, total: cars.length })}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="sort" className="text-sm text-muted">Sort by</label>
+          <label htmlFor="sort" className="whitespace-nowrap text-sm text-muted">{t('carsPage.sortBy')}</label>
           <select
             id="sort"
             value={filters.sort}
             onChange={(e) => updateFilter('sort', e.target.value)}
-            className="rounded-lg border border-line bg-white px-3 py-2 text-base"
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-base"
           >
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
+            <option value="price-asc">{t('carsPage.priceAsc')}</option>
+            <option value="price-desc">{t('carsPage.priceDesc')}</option>
           </select>
 
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}
             aria-expanded={showFilters}
-            className="flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold lg:hidden"
+            className="flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-sm font-semibold lg:hidden"
           >
-            <SlidersHorizontal className="h-4 w-4" /> Filters
+            <SlidersHorizontal className="h-4 w-4" /> {t('carsPage.filters')}
           </button>
         </div>
       </div>
@@ -98,10 +107,8 @@ function Cars() {
               {groups.map((group) => (
                 <div key={group.type}>
                   <div className="mb-4 flex items-baseline justify-between border-b border-line pb-2">
-                    <h2 className="font-display text-xl font-bold">{group.type}</h2>
-                    <span className="text-sm text-muted">
-                      {group.cars.length} {group.cars.length === 1 ? 'car' : 'cars'}
-                    </span>
+                    <h2 className="font-display text-xl font-bold">{t(`types.${group.type}`)}</h2>
+                    <span className="text-sm text-muted">{t('common.cars', group.cars.length)}</span>
                   </div>
                   <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                     {group.cars.map((car) => (
@@ -113,14 +120,14 @@ function Cars() {
             </div>
           ) : (
             <div className="rounded-xl border border-dashed border-line p-10 text-center">
-              <p className="font-display text-lg font-bold">No cars match your filters</p>
-              <p className="mt-1 text-sm text-muted">Try a higher price or a different car type.</p>
+              <p className="font-display text-lg font-bold">{t('carsPage.noResults')}</p>
+              <p className="mt-1 text-sm text-muted">{t('carsPage.noResultsHint')}</p>
               <button
                 type="button"
                 onClick={resetFilters}
                 className="mt-4 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dark"
               >
-                Reset filters
+                {t('carsPage.reset')}
               </button>
             </div>
           )}

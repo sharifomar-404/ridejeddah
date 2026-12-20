@@ -27,6 +27,12 @@
   color-scheme: dark;
 }
 
+/* Arabic: use an Arabic font for all text */
+[dir="rtl"] {
+  --font-sans: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+  --font-display: "IBM Plex Sans Arabic", "Manrope", sans-serif;
+}
+
 body {
   @apply bg-paper text-ink font-sans antialiased;
 }

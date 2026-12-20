@@ -1,16 +1,28 @@
-# React + Vite
+# RideJeddah – Car Rental Website
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A responsive car rental website for Jeddah, built with **React** and **Tailwind CSS**.
 
-Currently, two official plugins are available:
+**Live demo:** _link coming soon_
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
+- Browse 12 cars grouped by category (Economy, Sedan, SUV, Luxury)
+- Search, filter by type, price, seats and fuel, and sort by price
+- Car details pages with specs and similar cars (React Router URL parameters)
+- Favourites saved in the browser (Context API + localStorage)
+- Booking form with validation, international phone input and a live price total with 15% VAT
+- Dark mode that remembers your choice
+- Fully responsive, from phone to desktop, with a mobile menu
 
-## React Compiler
+## Built with
+React 19 · Vite · Tailwind CSS v4 · React Router · Lucide icons · react-phone-number-input
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run it locally
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the Oxlint configuration
+## Notes
+This is a portfolio project. Prices are sample data, and no real bookings or payments are made.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Built by **Omar Sharif** · [Portfolio](https://sharifomar-404.github.io/) · [LinkedIn](https://www.linkedin.com/in/omar-sharif404)wai

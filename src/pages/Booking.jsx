@@ -1,20 +1,16 @@
-import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input/max';
-import flags from 'react-phone-number-input/flags';
-import 'react-phone-number-input/style.css';
 import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, CarFront, CheckCircle2 } from 'lucide-react';
+import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input/max';
+import flags from 'react-phone-number-input/flags';
+import 'react-phone-number-input/style.css';
 import cars from '../data/cars';
+import { useLanguage } from '../context/LanguageContext';
 
 const VAT_RATE = 0.15;
 
-const locations = [
-  'King Abdulaziz International Airport',
-  'Al Hamra',
-  'Corniche',
-  'Al Rawdah',
-  'Home delivery (within Jeddah)',
-];
+// Only the keys are stored; the names come from the translation file
+const locations = ['airport', 'hamra', 'corniche', 'rawdah', 'home'];
 
 // Today's date as YYYY-MM-DD in the user's local time
 function todayLocal() {
@@ -41,6 +37,7 @@ const emptyForm = {
 
 function Booking() {
   const { id } = useParams();
+  const { t } = useLanguage();
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [booking, setBooking] = useState(null);
@@ -49,15 +46,17 @@ function Booking() {
 
   if (!car) {
     return (
-     <section className="mx-auto max-w-6xl px-4 py-8">
-      <title>{`Book ${car.brand} ${car.model} – RideJeddah`}</title>
-        <h1 className="font-display text-3xl font-bold">Car not found</h1>
+      <section className="mx-auto max-w-6xl px-4 py-8">
+        <title>{t('details.notFoundTitle')}</title>
+        <h1 className="font-display text-3xl font-bold">{t('details.notFound')}</h1>
         <Link to="/cars" className="mt-6 inline-block rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-dark">
-          Browse all cars
+          {t('details.browseAll')}
         </Link>
       </section>
     );
   }
+
+  const carName = `${car.brand} ${car.model}`;
 
   // Calculated on every render
   const today = todayLocal();
@@ -65,22 +64,24 @@ function Booking() {
   const subtotal = days * car.pricePerDay;
   const vat = Math.round(subtotal * VAT_RATE);
   const total = subtotal + vat;
+  const formatNumber = (n) => n.toLocaleString('en-US');
 
   const updateField = (name, value) => {
     setForm((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: undefined })); // clear that field's error while typing
   };
 
+  // Errors are saved as translation keys, so they change language too
   const validate = () => {
     const newErrors = {};
 
-    if (form.name.trim().length < 3) newErrors.name = 'Please enter your full name.';
-    if (!form.phone || !isValidPhoneNumber(form.phone)) newErrors.phone = 'Enter a valid mobile number.';
-    if (!form.pickup) newErrors.pickup = 'Choose a pick-up date.';
-    else if (form.pickup < today) newErrors.pickup = 'Pick-up date can\u2019t be in the past.';
-    if (!form.dropoff) newErrors.dropoff = 'Choose a return date.';
-    else if (days < 1) newErrors.dropoff = 'Return date must be after the pick-up date.';
-    if (!form.ageConfirmed) newErrors.ageConfirmed = 'You must confirm this to book.';
+    if (form.name.trim().length < 3) newErrors.name = 'errors.name';
+    if (!form.phone || !isValidPhoneNumber(form.phone)) newErrors.phone = 'errors.phone';
+    if (!form.pickup) newErrors.pickup = 'errors.pickupMissing';
+    else if (form.pickup < today) newErrors.pickup = 'errors.pickupPast';
+    if (!form.dropoff) newErrors.dropoff = 'errors.dropoffMissing';
+    else if (days < 1) newErrors.dropoff = 'errors.dropoffOrder';
+    if (!form.ageConfirmed) newErrors.ageConfirmed = 'errors.age';
 
     return newErrors;
   };
@@ -102,44 +103,45 @@ function Booking() {
 
   const imageSrc = `${import.meta.env.BASE_URL}cars/${car.image}`;
   const inputClass = (field) =>
-    `mt-2 w-full rounded-lg border bg-white px-3 py-2 text-base focus:outline-none ${
+    `mt-2 w-full rounded-lg border bg-surface px-3 py-2 text-base focus:outline-none ${
       errors[field] ? 'border-red-500' : 'border-line focus:border-accent'
     }`;
 
   // ───── Confirmation screen ─────
   if (booking) {
+    const rows = [
+      ['booking.car', carName, 'ltr'],
+      ['booking.fullName', booking.name],
+      ['booking.mobile', booking.phone, 'ltr'],
+      ['booking.pickupRow', `${booking.pickup} · ${t(`locations.${booking.location}`)}`],
+      ['booking.returnRow', booking.dropoff],
+      ['booking.duration', t('common.days', booking.days)],
+      ['booking.totalVat', `${formatNumber(booking.total)} ${t('common.sar')}`],
+    ];
+
     return (
       <section className="mx-auto max-w-2xl px-4 py-16">
-        <div className="rounded-xl border border-line bg-white p-8">
+        <title>{t('booking.pageTitle', { car: carName })}</title>
+        <div className="rounded-xl border border-line bg-surface p-8">
           <CheckCircle2 className="h-10 w-10 text-accent" />
-          <h1 className="mt-4 font-display text-3xl font-bold">Booking request received</h1>
+          <h1 className="mt-4 font-display text-3xl font-bold">{t('booking.confirmTitle')}</h1>
           <p className="mt-2 text-muted">
-            Reference <span className="font-semibold text-ink">{booking.reference}</span>
+            {t('booking.reference')} <span dir="ltr" className="font-semibold text-ink">{booking.reference}</span>
           </p>
 
           <dl className="mt-6 divide-y divide-line border-y border-line text-sm">
-            {[
-              ['Car', `${car.brand} ${car.model}`],
-              ['Name', booking.name],
-              ['Mobile', booking.phone],
-              ['Pick-up', `${booking.pickup} · ${booking.location}`],
-              ['Return', booking.dropoff],
-              ['Duration', `${booking.days} ${booking.days === 1 ? 'day' : 'days'}`],
-              ['Total (incl. VAT)', `${booking.total.toLocaleString()} SAR`],
-            ].map(([label, value]) => (
+            {rows.map(([label, value, dir]) => (
               <div key={label} className="flex justify-between gap-4 py-3">
-                <dt className="text-muted">{label}</dt>
-                <dd className="text-right font-semibold">{value}</dd>
+                <dt className="text-muted">{t(label)}</dt>
+                <dd dir={dir} className="text-end font-semibold">{value}</dd>
               </div>
             ))}
           </dl>
 
-          <p className="mt-6 rounded-lg bg-paper p-3 text-xs text-muted">
-            This is a portfolio demo. No booking was made and no payment was taken.
-          </p>
+          <p className="mt-6 rounded-lg bg-paper p-3 text-xs text-muted">{t('booking.demoNote')}</p>
 
           <Link to="/cars" className="mt-6 inline-block rounded-xl bg-accent px-5 py-3 font-semibold text-white hover:bg-accent-dark">
-            Back to cars
+            {t('booking.backToCars')}
           </Link>
         </div>
       </section>
@@ -149,67 +151,71 @@ function Booking() {
   // ───── Booking form ─────
   return (
     <section className="mx-auto max-w-6xl px-4 py-8">
+      <title>{t('booking.pageTitle', { car: carName })}</title>
       <Link to={`/cars/${car.id}`} className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-ink">
-        <ArrowLeft className="h-4 w-4" /> Back to car details
+        <ArrowLeft className="h-4 w-4 rtl:rotate-180" /> {t('booking.back')}
       </Link>
 
-      <h1 className="mt-6 font-display text-3xl font-bold md:text-4xl">Book your car</h1>
+      <h1 className="mt-6 font-display text-3xl font-bold md:text-4xl">{t('booking.title')}</h1>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
         {/* Form */}
-        <form onSubmit={handleSubmit} noValidate className="space-y-5 rounded-xl border border-line bg-white p-6">
+        <form onSubmit={handleSubmit} noValidate className="space-y-5 rounded-xl border border-line bg-surface p-6">
           <div>
-            <label htmlFor="name" className="text-sm font-semibold">Full name</label>
+            <label htmlFor="name" className="text-sm font-semibold">{t('booking.name')}</label>
             <input id="name" type="text" autoComplete="name" value={form.name}
               onChange={(e) => updateField('name', e.target.value)}
               aria-invalid={!!errors.name} aria-describedby="name-error"
               className={inputClass('name')} />
-            {errors.name && <p id="name-error" className="mt-1 text-sm text-red-600">{errors.name}</p>}
+            {errors.name && <p id="name-error" className="mt-1 text-sm text-red-600">{t(errors.name)}</p>}
           </div>
 
           <div>
-            <label htmlFor="phone" className="text-sm font-semibold">Mobile number</label>
-            <PhoneInput
-              id="phone"
-              international
-              defaultCountry="SA"
-              countryCallingCodeEditable={false}
-              flags={flags}
-              autoComplete="tel"
-              value={form.phone}
-              onChange={(value) => updateField('phone', value || '')}
-              aria-invalid={!!errors.phone}
-              aria-describedby="phone-error"
-              className={inputClass('phone')}
-            />
-            {errors.phone && <p id="phone-error" className="mt-1 text-sm text-red-600">{errors.phone}</p>}
+            <label htmlFor="phone" className="text-sm font-semibold">{t('booking.phone')}</label>
+            {/* Phone numbers are always written left-to-right, even in Arabic */}
+            <div dir="ltr">
+              <PhoneInput
+                id="phone"
+                international
+                defaultCountry="SA"
+                countryCallingCodeEditable={false}
+                flags={flags}
+                autoComplete="tel"
+                value={form.phone}
+                onChange={(value) => updateField('phone', value || '')}
+                aria-invalid={!!errors.phone}
+                aria-describedby="phone-error"
+                className={inputClass('phone')}
+              />
+            </div>
+            {errors.phone && <p id="phone-error" className="mt-1 text-sm text-red-600">{t(errors.phone)}</p>}
           </div>
 
           <div>
-            <label htmlFor="location" className="text-sm font-semibold">Pick-up location</label>
+            <label htmlFor="location" className="text-sm font-semibold">{t('booking.location')}</label>
             <select id="location" value={form.location}
               onChange={(e) => updateField('location', e.target.value)}
               className={inputClass('location')}>
-              {locations.map((loc) => <option key={loc} value={loc}>{loc}</option>)}
+              {locations.map((loc) => <option key={loc} value={loc}>{t(`locations.${loc}`)}</option>)}
             </select>
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <label htmlFor="pickup" className="text-sm font-semibold">Pick-up date</label>
+              <label htmlFor="pickup" className="text-sm font-semibold">{t('booking.pickup')}</label>
               <input id="pickup" type="date" min={today} value={form.pickup}
                 onChange={(e) => updateField('pickup', e.target.value)}
                 aria-invalid={!!errors.pickup} aria-describedby="pickup-error"
                 className={inputClass('pickup')} />
-              {errors.pickup && <p id="pickup-error" className="mt-1 text-sm text-red-600">{errors.pickup}</p>}
+              {errors.pickup && <p id="pickup-error" className="mt-1 text-sm text-red-600">{t(errors.pickup)}</p>}
             </div>
             <div>
-              <label htmlFor="dropoff" className="text-sm font-semibold">Return date</label>
+              <label htmlFor="dropoff" className="text-sm font-semibold">{t('booking.dropoff')}</label>
               <input id="dropoff" type="date" min={form.pickup || today} value={form.dropoff}
                 onChange={(e) => updateField('dropoff', e.target.value)}
                 aria-invalid={!!errors.dropoff} aria-describedby="dropoff-error"
                 className={inputClass('dropoff')} />
-              {errors.dropoff && <p id="dropoff-error" className="mt-1 text-sm text-red-600">{errors.dropoff}</p>}
+              {errors.dropoff && <p id="dropoff-error" className="mt-1 text-sm text-red-600">{t(errors.dropoff)}</p>}
             </div>
           </div>
 
@@ -218,44 +224,44 @@ function Booking() {
               <input type="checkbox" checked={form.ageConfirmed}
                 onChange={(e) => updateField('ageConfirmed', e.target.checked)}
                 className="mt-0.5 h-4 w-4 accent-accent" />
-              <span>I am at least 21 years old and hold a valid driving licence.</span>
+              <span>{t('booking.age')}</span>
             </label>
-            {errors.ageConfirmed && <p className="mt-1 text-sm text-red-600">{errors.ageConfirmed}</p>}
+            {errors.ageConfirmed && <p className="mt-1 text-sm text-red-600">{t(errors.ageConfirmed)}</p>}
           </div>
 
           <button type="submit" className="w-full rounded-xl bg-accent py-3 font-semibold text-white hover:bg-accent-dark">
-            Request booking
+            {t('booking.submit')}
           </button>
         </form>
 
         {/* Summary (shows first on mobile) */}
         <aside className="order-first lg:order-none lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-xl border border-line bg-white p-6">
+          <div className="rounded-xl border border-line bg-surface p-6">
             <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-white">
               <CarFront className="absolute inset-0 m-auto h-10 w-10 text-muted/40" aria-hidden="true" />
-              <img src={imageSrc} alt={`${car.brand} ${car.model}`}
+              <img src={imageSrc} alt={carName}
                 onError={(e) => { e.currentTarget.style.display = 'none'; }}
                 className="relative h-full w-full object-contain p-3" />
             </div>
-            <h2 className="mt-4 font-display text-xl font-bold">{car.brand} {car.model}</h2>
-            <p className="text-sm text-muted">{car.type} · {car.pricePerDay} SAR / day</p>
+            <h2 className="mt-4 font-display text-xl font-bold"><bdi dir="ltr">{carName}</bdi></h2>
+            <p className="text-sm text-muted">{t(`types.${car.type}`)} · {car.pricePerDay} {t('common.perDay')}</p>
 
             <dl className="mt-5 space-y-2 border-t border-line pt-5 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-muted">{car.pricePerDay} SAR × {days} {days === 1 ? 'day' : 'days'}</dt>
-                <dd>{subtotal.toLocaleString()} SAR</dd>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">{car.pricePerDay} {t('common.sar')} × {t('common.days', days)}</dt>
+                <dd>{formatNumber(subtotal)} {t('common.sar')}</dd>
               </div>
-              <div className="flex justify-between">
-                <dt className="text-muted">VAT (15%)</dt>
-                <dd>{vat.toLocaleString()} SAR</dd>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">{t('booking.vat')}</dt>
+                <dd>{formatNumber(vat)} {t('common.sar')}</dd>
               </div>
-              <div className="flex justify-between border-t border-line pt-3 text-base font-bold">
-                <dt>Total</dt>
-                <dd className="text-accent">{total.toLocaleString()} SAR</dd>
+              <div className="flex justify-between gap-4 border-t border-line pt-3 text-base font-bold">
+                <dt>{t('booking.total')}</dt>
+                <dd className="text-accent">{formatNumber(total)} {t('common.sar')}</dd>
               </div>
             </dl>
             {days === 0 && (
-              <p className="mt-3 text-xs text-muted">Choose your dates to see the total.</p>
+              <p className="mt-3 text-xs text-muted">{t('booking.chooseDates')}</p>
             )}
           </div>
         </aside>
