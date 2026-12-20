@@ -3,6 +3,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { FavoritesProvider } from './context/FavoritesContext';
 import ScrollToTop from './components/ScrollToTop';
+import DemoBanner from './components/DemoBanner';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
@@ -19,6 +20,7 @@ function App() {
         <FavoritesProvider>
           <div className="flex min-h-screen flex-col">
             <ScrollToTop />
+            <DemoBanner />
             <Navbar />
 
             <main className="flex-1">

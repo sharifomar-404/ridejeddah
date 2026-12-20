@@ -12,6 +12,9 @@ function arabicCount(n, one, two, few, many) {
 
 const translations = {
   en: {
+    demo: {
+      banner: 'Portfolio demo project – not a real rental company. No bookings or payments are made.',
+    },
     nav: {
       home: 'Home',
       cars: 'Cars',
@@ -184,6 +187,9 @@ const translations = {
   },
 
   ar: {
+    demo: {
+      banner: 'مشروع تجريبي ضمن معرض أعمال – ليست شركة تأجير حقيقية. لا تتم أي حجوزات أو مدفوعات.',
+    },
     nav: {
       home: 'الرئيسية',
       cars: 'السيارات',
